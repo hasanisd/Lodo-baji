@@ -1,0 +1,331 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
+
+void main() {
+  runApp(LudoGameApp());
+}
+
+class LudoGameApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Ludo Cash Game',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+      ),
+      home: SplashScreen(),
+      routes: {
+        '/home': (context) => HomeScreen(),
+        '/register': (context) => RegistrationScreen(),
+        '/game': (context) => GameScreen(),
+        '/deposit': (context) => DepositScreen(),
+        '/withdraw': (context) => WithdrawScreen(),
+        '/admin': (context) => AdminPanel(),
+      },
+    );
+  }
+}
+
+// Splash Screen
+class SplashScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    Future.delayed(Duration(seconds: 2), () {
+      Navigator.pushReplacementNamed(context, '/register');
+    });
+
+    return Scaffold(
+      body: Center(
+        child: FlutterLogo(size: 100),
+      ),
+    );
+  }
+}
+
+// Registration Screen with OTP
+class RegistrationScreen extends StatefulWidget {
+  @override
+  _RegistrationScreenState createState() => _RegistrationScreenState();
+}
+
+class _RegistrationScreenState extends State<RegistrationScreen> {
+  final TextEditingController _phoneController = TextEditingController();
+  bool _otpSent = false;
+
+  void _sendOtp() {
+    // Implement OTP sending logic here
+    setState(() {
+      _otpSent = true;
+    });
+  }
+
+  void _verifyOtp() {
+    // Implement OTP verification logic here
+    Navigator.pushReplacementNamed(context, '/home');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Register')),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            if (!_otpSent) ...[
+              TextField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(
+                  labelText: 'Mobile Number',
+                  prefixText: '+880 ',
+                ),
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: _sendOtp,
+                child: Text('Send OTP'),
+              ),
+            ] else ...[
+              Text('OTP sent to +880${_phoneController.text}'),
+              SizedBox(height: 20),
+              OtpTextField(
+                numberOfFields: 6,
+                onSubmit: (code) => _verifyOtp(),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Home Screen with Wallet Balance
+class HomeScreen extends StatelessWidget {
+  final double balance = 500.0; // Example balance
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Ludo Cash Game'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.account_balance_wallet),
+            onPressed: () {},
+            tooltip: 'Balance: ৳$balance',
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Game options would go here
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => Navigator.pushNamed(context, '/game'),
+                    child: Text('Play Ludo'),
+                  ),
+                  SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      ElevatedButton(
+                        onPressed: () => Navigator.pushNamed(context, '/deposit'),
+                        child: Text('Deposit'),
+                      ),
+                      ElevatedButton(
+                        onPressed: () => Navigator.pushNamed(context, '/withdraw'),
+                        child: Text('Withdraw'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Game Screen
+class GameScreen extends StatefulWidget {
+  @override
+  _GameScreenState createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  // Game logic would be implemented here
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Ludo Game'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.account_balance_wallet),
+            onPressed: () {},
+            tooltip: 'Balance: ৳500', // This would be dynamic
+          ),
+        ],
+      ),
+      body: Center(
+        child: Text('Ludo Board will be implemented here'),
+      ),
+    );
+  }
+}
+
+// Deposit Screen
+class DepositScreen extends StatefulWidget {
+  @override
+  _DepositScreenState createState() => _DepositScreenState();
+}
+
+class _DepositScreenState extends State<DepositScreen> {
+  final List<String> agentNumbers = [
+    'Bkash: 017XXXXXXXX',
+    'Nagad: 018XXXXXXXX',
+    'Rocket: 019XXXXXXXX',
+    // Add more agents as needed
+  ];
+
+  String selectedAgent = 'Bkash: 017XXXXXXXX';
+  final TextEditingController amountController = TextEditingController();
+  final TextEditingController trxIdController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Deposit Money')),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            DropdownButton<String>(
+              value: selectedAgent,
+              items: agentNumbers.map((String value) {
+                return DropdownMenuItem<String>(
+                  value: value,
+                  child: Text(value),
+                );
+              }).toList(),
+              onChanged: (newValue) {
+                setState(() {
+                  selectedAgent = newValue!;
+                });
+              },
+            ),
+            TextField(
+              controller: amountController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: 'Amount'),
+            ),
+            TextField(
+              controller: trxIdController,
+              decoration: InputDecoration(labelText: 'Transaction ID'),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                // Implement deposit submission logic
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Deposit request submitted. Waiting for approval.')),
+                );
+                Navigator.pop(context);
+              },
+              child: Text('Submit Deposit'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Withdraw Screen
+class WithdrawScreen extends StatefulWidget {
+  @override
+  _WithdrawScreenState createState() => _WithdrawScreenState();
+}
+
+class _WithdrawScreenState extends State<WithdrawScreen> {
+  final TextEditingController amountController = TextEditingController();
+  final TextEditingController numberController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Withdraw Money')),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: amountController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: 'Amount'),
+            ),
+            TextField(
+              controller: numberController,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(labelText: 'Mobile Number'),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                // Implement withdraw request logic
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Withdraw request submitted.')),
+                );
+                Navigator.pop(context);
+              },
+              child: Text('Request Withdraw'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Admin Panel (Simplified version)
+class AdminPanel extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 5,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Admin Panel'),
+          bottom: TabBar(
+            tabs: [
+              Tab(text: 'Users'),
+              Tab(text: 'Deposits'),
+              Tab(text: 'Withdraws'),
+              Tab(text: 'Reports'),
+              Tab(text: 'SMS Log'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            Center(child: Text('User Management')),
+            Center(child: Text('Deposit Requests')),
+            Center(child: Text('Withdraw Requests')),
+            Center(child: Text('Daily Reports')),
+            Center(child: Text('SMS Alert Log')),
+          ],
+        ),
+      ),
+    );
+  }
+}
